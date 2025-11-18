@@ -1,0 +1,39 @@
+import { TokenDetails } from "@/app/lib/tokens";
+import axios from "axios";
+import { useEffect, useState } from "react";
+
+export interface TokenWithbalance extends TokenDetails {
+    balance: string;
+    usdBalance: string;
+}
+
+export function useTokens(address: string) {
+    const [tokenBalances, setTokenBalances] = useState<{
+        totalBalance: number,
+        tokens: TokenWithbalance[]
+    } | null >(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        if (!address) {
+            setTokenBalances(null);
+            setLoading(false);
+            return;
+        }
+
+        axios.get(`/api/tokens?address=${encodeURIComponent(address)}`)
+            .then(res => {
+                setTokenBalances(res.data);
+                setLoading(false)
+            })
+            .catch(err => {
+                console.error("Failed to load tokens:", err);
+                setTokenBalances(null);
+                setLoading(false);
+            })
+    }, [address])
+
+    return {
+        loading, tokenBalances
+    }
+}
